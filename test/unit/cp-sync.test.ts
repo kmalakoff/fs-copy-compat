@@ -4,8 +4,7 @@ import { cpSync } from 'fs-copy-compat';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import { cleanTmp, PACKAGE_ROOT, TMP_DIR } from '../lib/scratch.ts';
-
-const isWindows = process.platform === 'win32' || /^(msys|cygwin)$/.test(process.env.OSTYPE ?? '');
+import { symlinkOrSkip } from '../lib/symlink-or-skip.ts';
 
 describe('cpSync', () => {
   beforeEach(cleanTmp);
@@ -53,13 +52,11 @@ describe('cpSync', () => {
   });
 
   it('should preserve symlinks', function () {
-    // Skip on Windows due to symlink permissions
-    if (isWindows) return this.skip();
     const srcDir = path.join(TMP_DIR, 'src-symlink');
     const destDir = path.join(TMP_DIR, 'dest-symlink');
     mkdirp.sync(srcDir);
     fs.writeFileSync(path.join(srcDir, 'target.txt'), 'target content');
-    fs.symlinkSync('target.txt', path.join(srcDir, 'link.txt'));
+    symlinkOrSkip(this, 'target.txt', path.join(srcDir, 'link.txt'));
     cpSync(srcDir, destDir, { recursive: true });
     assert.ok(fs.existsSync(destDir), 'dest dir should exist');
     const linkStat = fs.lstatSync(path.join(destDir, 'link.txt'));
@@ -78,13 +75,11 @@ describe('cpSync', () => {
   });
 
   it('should copy symlinks verbatim when verbatimSymlinks is true', function () {
-    // Skip on Windows due to symlink permissions
-    if (isWindows) return this.skip();
     const srcDir = path.join(TMP_DIR, 'src-verbatim');
     const destDir = path.join(TMP_DIR, 'dest-verbatim');
     mkdirp.sync(srcDir);
     fs.writeFileSync(path.join(srcDir, 'target.txt'), 'target content');
-    fs.symlinkSync('target.txt', path.join(srcDir, 'link.txt'));
+    symlinkOrSkip(this, 'target.txt', path.join(srcDir, 'link.txt'));
     cpSync(srcDir, destDir, { recursive: true, verbatimSymlinks: true });
     const linkStat = fs.lstatSync(path.join(destDir, 'link.txt'));
     assert.ok(linkStat.isSymbolicLink(), 'symlink should be preserved');
@@ -94,13 +89,11 @@ describe('cpSync', () => {
   });
 
   it('should dereference symlinks when dereference is true', function () {
-    // Skip on Windows due to symlink permissions
-    if (isWindows) return this.skip();
     const srcDir = path.join(TMP_DIR, 'src-deref');
     const destDir = path.join(TMP_DIR, 'dest-deref');
     mkdirp.sync(srcDir);
     fs.writeFileSync(path.join(srcDir, 'target.txt'), 'target content');
-    fs.symlinkSync('target.txt', path.join(srcDir, 'link.txt'));
+    symlinkOrSkip(this, 'target.txt', path.join(srcDir, 'link.txt'));
     cpSync(srcDir, destDir, { recursive: true, dereference: true });
     // With dereference, link.txt should be a regular file, not a symlink
     const linkStat = fs.lstatSync(path.join(destDir, 'link.txt'));
@@ -110,13 +103,11 @@ describe('cpSync', () => {
   });
 
   it('should dereference directory symlinks when dereference is true', function () {
-    // Skip on Windows due to symlink permissions
-    if (isWindows) return this.skip();
     const srcDir = path.join(TMP_DIR, 'src-deref-dir');
     const destDir = path.join(TMP_DIR, 'dest-deref-dir');
     mkdirp.sync(path.join(srcDir, 'realdir'));
     fs.writeFileSync(path.join(srcDir, 'realdir', 'file.txt'), 'file content');
-    fs.symlinkSync('realdir', path.join(srcDir, 'linkdir'));
+    symlinkOrSkip(this, 'realdir', path.join(srcDir, 'linkdir'), 'dir');
     cpSync(srcDir, destDir, { recursive: true, dereference: true });
     // linkdir should be a real directory, not a symlink
     const linkStat = fs.lstatSync(path.join(destDir, 'linkdir'));

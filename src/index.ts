@@ -6,6 +6,6 @@
  * - cpSync: Recursive directory copy (polyfill on Node < 16.7)
  */
 
-export { type CopyFileCallback, default as copyFile } from './copyFile.ts';
-export { default as copyFileSync } from './copyFileSync.ts';
-export { type CpSyncOptions, default as cpSync } from './cpSync.ts';
+export { type CopyFileCallback, default as copyFile } from './copy-file.ts';
+export { default as copyFileSync } from './copy-file-sync.ts';
+export { type CpSyncOptions, default as cpSync } from './cp-sync.ts';

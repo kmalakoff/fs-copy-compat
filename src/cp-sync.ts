@@ -3,7 +3,7 @@ import isAbsolute from 'is-absolute';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 
-import copyFileSync from './copyFileSync.ts';
+import copyFileSync from './copy-file-sync.ts';
 
 export interface CpSyncOptions {
   recursive?: boolean;
